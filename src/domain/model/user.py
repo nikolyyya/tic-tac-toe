@@ -14,6 +14,5 @@ class User:
         password_hash = generate_password_hash(password, salt_length=16)
         return User(new_id, login, password_hash)
 
-    def check_hash(self, password):
-        valid = check_password_hash(self.password_hash, password)
-        return valid
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)

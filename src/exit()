@@ -1,0 +1,9 @@
+                  id                  |   login   |                                                                           password_hash                                                                            
+--------------------------------------+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 3f4d64d2-b19c-4cf8-9bb4-196990549e2f | anna      | scrypt:32768:8:1$hA1DqsxMV8gHLy6y$36611d19b163ea4642e8766a2716b68e315dc4ccb9a5a697883f4ef3d20ef61a3aef034f6e494fc8e006dd570323443d1392ed06e524d825646e82f62de62c25
+ d47e7fd0-d303-431d-977c-d1b816112d82 | dima      | scrypt:32768:8:1$ic2r4ZwNg4UTFlOr$475d8db9ce4f9d7a7386384a7365ee433ec06a3ccba6f3b534902e9ec62c8efa1c0c7fa54511b6b6c623ebb66c8086bfcc38a76bc89c70a8a7db5b9f1afb8299
+ 972482c1-2074-4ac2-a8a7-c33d58da494b | veronika  | scrypt:32768:8:1$kBRYswKEv8Xp9yFK$ada533902025d5a5eabf07e197d8f5767f0484bd0d1cd30d99ba98706cf62fd6141b2da158f7c40ce333d7339512d9d1b45785b5d936c0ebfe2d4961ee56cd0b
+ 07beb2f3-2b61-4156-bf2c-23b0aaff144c | bbbbbbbbb | scrypt:32768:8:1$3bRZasM9rD8YywbZ$4a0511669755aa6b09f456a9d01f20e30b7c2d0d89c7d3d210b9bbb26317c80e61cccb2a4a5bdbb14fce37ed393d79f66f97c51fc15d7aac32fe5bad28547f45
+ a60d3a67-9a15-4d58-a3f6-30aa884c2d44 | nika_test | scrypt:32768:8:1$JIDKGpLMmrE4cNA2$185f4efda209c72aa3e9a9dfa7d5fae2667055f98dd32003e420b2b17289232d50e5f46abd613e27d8ee2c175701c2e4bf52413942df306ad95ec838193c4502
+(5 rows)
+

@@ -7,11 +7,12 @@ from web.model.game import Game
 from domain.model.game import Game as DomainGame
 from domain.exception.game_not_found_error import GameNotFoundError
 
-service = container.service
-
+game_service = container.game_service
+user_auth = container.user_auth
 
 
 @app.route('/game/<id>', methods=['POST'])
+@user_auth
 def handle_game_move(id):
     try:
         data = request.json
@@ -20,13 +21,13 @@ def handle_game_move(id):
         game = Game(id, board)
         domain_game = web_to_domain(game)
 
-        if not service.validate_board(domain_game):
+        if not game_service.validate_board(domain_game):
             return jsonify({'error': "The board is not validated"}), 400
 
-        container.repository.save(domain_game)
+        container.game_repository.save(domain_game)
 
-        if service.is_game_over(domain_game):
-            winner = service.get_winner(domain_game)
+        if game_service.is_game_over(domain_game):
+            winner = game_service.get_winner(domain_game)
             web_game = domain_to_web(domain_game)
             return jsonify({
                 "id": web_game.id,
@@ -35,11 +36,11 @@ def handle_game_move(id):
                 "winner": winner
             })
 
-        new_game = service.get_next_move(domain_game)
-        container.repository.save(new_game)
+        new_game = game_service.get_next_move(domain_game)
+        container.game_repository.save(new_game)
 
-        if service.is_game_over(new_game):
-            winner = service.get_winner(new_game)
+        if game_service.is_game_over(new_game):
+            winner = game_service.get_winner(new_game)
             web_game = domain_to_web(new_game)
             return jsonify({
                 "id": web_game.id,
@@ -56,29 +57,37 @@ def handle_game_move(id):
 
     except GameNotFoundError:
         return jsonify({'error': 'Game not found'}), 404
+
     
 @app.route('/game', methods=['POST'])
+@user_auth
 def create_game():
     new_game = DomainGame.new()
-    container.repository.save(new_game)
+    container.game_repository.save(new_game)
     web_game = domain_to_web(new_game)
     return jsonify({"id":web_game.id, "cells":web_game.board.cells})
 
+
 @app.route('/game/<id>', methods=['GET'])
+@user_auth
 def show_game(id):
     return render_template('game.html', game_id=id)
 
+
 @app.route('/')
+@user_auth
 def index():
     return render_template('index.html')
 
+
 @app.route('/game/<game_id>/state', methods=['GET'])
+@user_auth
 def get_game_state(game_id):
-    domain_game = container.repository.get(game_id)
+    domain_game = container.game_repository.get(game_id)
     web_game = domain_to_web(domain_game)
 
     response = {"id": web_game.id, "cells": web_game.board.cells}
-    if service.is_game_over(domain_game):
+    if game_service.is_game_over(domain_game):
         response["game_over"] = True
-        response["winner"] = service.get_winner(domain_game)
+        response["winner"] = game_service.get_winner(domain_game)
     return jsonify(response)
