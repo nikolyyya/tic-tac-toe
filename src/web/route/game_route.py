@@ -24,7 +24,7 @@ def handle_game_move(id):
         if not game_service.validate_board(domain_game):
             return jsonify({'error': "The board is not validated"}), 400
 
-        container.game_repository.save(domain_game)
+        game_service.save_move(domain_game)
 
         if game_service.is_game_over(domain_game):
             winner = game_service.get_winner(domain_game)
@@ -37,7 +37,7 @@ def handle_game_move(id):
             })
 
         new_game = game_service.get_next_move(domain_game)
-        container.game_repository.save(new_game)
+        game_service.save_move(new_game)
 
         if game_service.is_game_over(new_game):
             winner = game_service.get_winner(new_game)
@@ -62,10 +62,8 @@ def handle_game_move(id):
 @app.route('/game', methods=['POST'])
 @user_auth
 def create_game():
-    new_game = DomainGame.new()
-    container.game_repository.save(new_game)
-    web_game = domain_to_web(new_game)
-    return jsonify({"id":web_game.id, "cells":web_game.board.cells})
+    game = domain_to_web(game_service.create_game())
+    return jsonify({"id":game.id, "cells":game.board.cells})
 
 
 @app.route('/game/<id>', methods=['GET'])
@@ -75,7 +73,6 @@ def show_game(id):
 
 
 @app.route('/')
-@user_auth
 def index():
     return render_template('index.html')
 
@@ -83,7 +80,11 @@ def index():
 @app.route('/game/<game_id>/state', methods=['GET'])
 @user_auth
 def get_game_state(game_id):
-    domain_game = container.game_repository.get(game_id)
+    try:
+        domain_game = game_service.get_game(game_id)
+    except GameNotFoundError:
+        return jsonify({'error': 'Game not found'}), 404
+    
     web_game = domain_to_web(domain_game)
 
     response = {"id": web_game.id, "cells": web_game.board.cells}
@@ -91,3 +92,12 @@ def get_game_state(game_id):
         response["game_over"] = True
         response["winner"] = game_service.get_winner(domain_game)
     return jsonify(response)
+
+@app.route('/signup', methods=['GET'])
+def signup_page():
+    return render_template('signup.html')
+
+
+@app.route('/login', methods=['GET'])
+def login_page():
+    return render_template('login.html')

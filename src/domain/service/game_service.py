@@ -17,3 +17,15 @@ class GameService(ABC):
     @abstractmethod
     def get_winner(self, game):
         pass
+
+    @abstractmethod
+    def get_game(self, id):
+        pass
+
+    @abstractmethod
+    def create_game(self):
+        pass
+
+    @abstractmethod
+    def save_move(self, game):
+        pass

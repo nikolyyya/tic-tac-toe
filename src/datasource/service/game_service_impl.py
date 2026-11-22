@@ -188,3 +188,17 @@ class GameServiceImpl(GameService):
     
     def get_winner(self, game):
         return GameServiceImpl.check_winner(game.board.cells)
+
+    def get_game(self, id):
+        game = self.repository.get(id)
+        if game is None:
+            raise GameNotFoundError()
+        return game
+
+    def create_game(self):
+        new_game = Game.new()
+        self.repository.save(new_game)
+        return new_game
+
+    def save_move(self, game):
+        self.repository.save(game)
