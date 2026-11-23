@@ -14,11 +14,19 @@
     </div>
 
     <div id="authorized" hidden>
-        <button id="createGameButton">Создать игру</button>
-        <button id="logoutButton">Выйти</button>
+        <form id="createGameForm">
+            <label for="gameMode">С кем играть?</label>
+            <select id="gameMode" name="mode" required>
+                <option value="" selected disabled>Выберите соперника</option>
+                <option value="computer">С компьютером</option>
+                <option value="player">С другим игроком</option>
+            </select>
+            <button id="createGameButton" type="submit">Создать игру</button>
+        </form>
+        <button id="logoutButton" type="button">Выйти</button>
     </div>
 
-    <p id="message"></p>
+    <p id="message" role="status"></p>
 
     <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
     <script src="{{ url_for('static', filename='js/index.js') }}"></script>

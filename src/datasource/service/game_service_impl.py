@@ -9,57 +9,33 @@ class GameServiceImpl(GameService):
         self.repository = repository
 
     def is_game_over(self, game: Game):
-        current_cells = game.board.cells
-        finish = False
-        not_empty = 0
-        for i in range(3):
-            if current_cells[0][i] == current_cells[1][i] and current_cells[2][i] == current_cells[1][i] and current_cells[0][i]!=0:
-                finish = True
-                break
-            
-        if not finish:
-            for i in range(3):
-                if current_cells[i][0] == current_cells[i][1] and current_cells[i][2] == current_cells[i][1] and current_cells[i][0]!=0:
-                    finish = True
-                    break
-                
-        if not finish:
-            if current_cells[0][0]==current_cells[1][1] and current_cells[1][1]==current_cells[2][2] and current_cells[0][0]!=0:
-                finish = True
-            
-        if not finish:
-            if current_cells[0][2]==current_cells[1][1] and current_cells[1][1]==current_cells[2][0] and current_cells[2][0]!=0:
-                finish = True
+        if game.status in ("draw", "win x", "win o"):
+            return True
+        return False
 
-        if not finish:
-            for i in range(3):
-                for j in range(3):
-                    if current_cells[i][j]!=0:
-                        not_empty += 1
+    @staticmethod
+    def validate_board(previous_cells, new_cells, expected_symbol):
+        if not isinstance(new_cells, list) or len(new_cells) != 3:
+            return False
 
-        if not_empty == 9:
-            finish = True
-        return finish
-    
-    def validate_board(self, game: Game):
-        current_id = game.id
-        current_cells = game.board.cells
-        previous_game = self.repository.get(current_id)
-        if previous_game is None:
-            raise GameNotFoundError()
-        previous_cells = previous_game.board.cells
-        expected_symbol = GameServiceImpl.computer_step(previous_cells)
-        valid = True
         count_change = 0
         for i in range(3):
+            new_row = new_cells[i]
+            if not isinstance(new_row, list) or len(new_row) != 3:
+                return False
+
             for j in range(3):
-                if current_cells[i][j]!=previous_cells[i][j]:
-                    if previous_cells[i][j]!=0 or current_cells[i][j]!=expected_symbol:
-                        valid = False
+                new_cell = new_row[j]
+                if type(new_cell) is not int:
+                    return False
+
+                previous_cell = previous_cells[i][j]
+                if new_cell != previous_cell:
+                    if previous_cell != 0 or new_cell != expected_symbol:
+                        return False
                     count_change += 1
-        if count_change != 1:
-            valid = False
-        return valid
+
+        return count_change == 1
     
     @staticmethod
     def computer_step(cells):
@@ -183,7 +159,7 @@ class GameServiceImpl(GameService):
                         best_move = (i, j)
         change_cells[best_move[0]][best_move[1]] = step
         new_board = Board(change_cells)
-        new_game = Game(game.id, new_board)
+        new_game = Game(game.id, new_board, game.mode, game.status, game.player_x_id, None)
         return new_game
     
     def get_winner(self, game):
@@ -195,8 +171,8 @@ class GameServiceImpl(GameService):
             raise GameNotFoundError()
         return game
 
-    def create_game(self):
-        new_game = Game.new()
+    def create_game(self, mode, player_x_id):
+        new_game = Game.new(mode, player_x_id)
         self.repository.save(new_game)
         return new_game
 

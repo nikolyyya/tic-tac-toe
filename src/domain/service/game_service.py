@@ -7,7 +7,7 @@ class GameService(ABC):
         pass
 
     @abstractmethod
-    def validate_board(self, game):
+    def validate_board(previous_cells, new_cells, expected_symbol):
         pass
 
     @abstractmethod
@@ -23,7 +23,7 @@ class GameService(ABC):
         pass
 
     @abstractmethod
-    def create_game(self):
+    def create_game(self, mode, player_x_id):
         pass
 
     @abstractmethod

@@ -92,4 +92,8 @@ document.querySelectorAll('.matrix td').forEach(td => {
     );
 });
 
-loadGame();
+if (getAuth()) {
+    loadGame();
+} else {
+    window.location.replace('/login');
+}
