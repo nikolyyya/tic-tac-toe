@@ -1,30 +1,42 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Вход</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в аккаунт — Крестики-нолики</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script defer src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/login.js') }}"></script>
 </head>
-<body>
-    <h1>Вход в аккаунт</h1>
+<body class="site-page auth-page">
+    <header class="site-header">
+        <div class="site-header-inner">
+            <span class="site-name">Крестики-нолики</span>
+        </div>
+    </header>
 
-    <form id="loginForm">
-        <label for="login">Логин:</label>
-        <input type="text" id="login" required>
+    <main class="page-shell">
+        <section class="panel" aria-labelledby="authTitle">
+            <h1 id="authTitle">Вход в аккаунт</h1>
 
-        <label for="password">Пароль:</label>
-        <input type="password" id="password" required>
+            <form class="auth-form" id="loginForm">
+                <div>
+                    <label for="login">Логин</label>
+                    <input type="text" id="login" autocomplete="username" required>
+                </div>
+                <div>
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" autocomplete="current-password" required>
+                </div>
+                <button class="button" type="submit">Войти</button>
+            </form>
 
-        <button type="submit">Войти</button>
-    </form>
-
-    <p id="message"></p>
-
-    <a href="/signup">Нет аккаунта? Зарегистрироваться</a>
-    <br>
-    <a href="/">На главную</a>
-
-    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+            <p id="message" class="form-message" role="status"></p>
+            <nav class="auth-links" aria-label="Навигация">
+                <a href="/signup">Зарегистрироваться</a>
+                <a href="/">На главную</a>
+            </nav>
+        </section>
+    </main>
 </body>
 </html>

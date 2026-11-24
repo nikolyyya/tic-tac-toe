@@ -1,34 +1,57 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Крестики-нолики</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script defer src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/index.js') }}"></script>
 </head>
-<body>
-    <h1>Крестики-нолики</h1>
+<body class="site-page">
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-name" href="/">Крестики-нолики</a>
+            <button class="quiet-button" id="logoutButton" type="button" hidden>Выйти из аккаунта</button>
+        </div>
+    </header>
 
-    <div id="guest">
-        <a href="/signup">Регистрация</a>
-        <a href="/login">Вход</a>
-    </div>
+    <main class="page-shell">
+        <section class="panel" id="guest">
+            <h1>Крестики-нолики</h1>
+            <p>Войди в аккаунт, чтобы начать партию.</p>
+            <div class="menu-actions">
+                <a class="button" href="/login">Войти</a>
+                <a class="button button-secondary" href="/signup">Зарегистрироваться</a>
+            </div>
+        </section>
 
-    <div id="authorized" hidden>
-        <form id="createGameForm">
-            <label for="gameMode">С кем играть?</label>
-            <select id="gameMode" name="mode" required>
-                <option value="" selected disabled>Выберите соперника</option>
-                <option value="computer">С компьютером</option>
-                <option value="player">С другим игроком</option>
-            </select>
-            <button id="createGameButton" type="submit">Создать игру</button>
-        </form>
-        <button id="logoutButton" type="button">Выйти</button>
-    </div>
+        <div class="menu-panels" id="authorized" hidden>
+            <section class="panel" aria-labelledby="createTitle">
+                <h1 id="createTitle">Новая игра</h1>
+                <form class="create-game-form" id="createGameForm">
+                    <div class="mode-field">
+                        <label for="gameMode">С кем играть?</label>
+                        <select id="gameMode" name="mode" required>
+                            <option value="" selected disabled>Выбери соперника</option>
+                            <option value="computer">С компьютером</option>
+                            <option value="player">С другим игроком</option>
+                        </select>
+                    </div>
+                    <button class="button" id="createGameButton" type="submit">Создать игру</button>
+                </form>
+                <p class="form-message" id="message" role="status"></p>
+            </section>
 
-    <p id="message" role="status"></p>
-
-    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+            <section class="panel" aria-labelledby="availableTitle">
+                <div class="panel-heading">
+                    <h2 id="availableTitle">Открытые партии</h2>
+                    <button class="button button-secondary" id="refreshGamesButton" type="button">Обновить</button>
+                </div>
+                <p class="list-message" id="availableGamesMessage" role="status"></p>
+                <ul class="game-list" id="availableGames"></ul>
+            </section>
+        </div>
+    </main>
 </body>
 </html>

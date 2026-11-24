@@ -1,6 +1,7 @@
 from datasource.model.game import Game as DatasourceGame
 #from datasource.database import SessionLocal
 from datasource.mapper.game_mapper import domain_to_datasource, datasource_to_domain
+from sqlalchemy import select
 
 
 class GameRepository:
@@ -19,6 +20,15 @@ class GameRepository:
             if game:
                 return datasource_to_domain(game)
             return None
+
+    def get_available_games(self):
+        query = select(DatasourceGame).where(
+            DatasourceGame.mode == "player",
+            DatasourceGame.player_o_id.is_(None),
+        )
+
+        with self.session_factory() as db:
+            return [datasource_to_domain(game) for game in db.scalars(query)]
 
 
     

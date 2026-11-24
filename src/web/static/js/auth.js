@@ -1,7 +1,7 @@
-
 const AUTH_KEY = 'auth';
+const USER_ID_KEY = 'userId';
 
-function saveAuth(login, password) {
+function saveAuth(login, password, userId) {
     const credentials = `${login}:${password}`;
 
     const encodedCredentials = btoa(
@@ -11,14 +11,33 @@ function saveAuth(login, password) {
     );
 
     sessionStorage.setItem(AUTH_KEY, `Basic ${encodedCredentials}`);
+    if (userId) {
+        sessionStorage.setItem(USER_ID_KEY, userId);
+    } else {
+        sessionStorage.removeItem(USER_ID_KEY);
+    }
 }
 
 function getAuth() {
     return sessionStorage.getItem(AUTH_KEY);
 }
 
+async function getUserId() {
+    const savedId = sessionStorage.getItem(USER_ID_KEY);
+    if (savedId) return savedId;
+
+    const response = await apiFetch('/auth/login', { method: 'POST' });
+    if (!response.ok) return null;
+
+    const user = await response.json();
+    if (!user.id) return null;
+    sessionStorage.setItem(USER_ID_KEY, user.id);
+    return user.id;
+}
+
 function clearAuth() {
     sessionStorage.removeItem(AUTH_KEY);
+    sessionStorage.removeItem(USER_ID_KEY);
 }
 
 async function apiFetch(url, options = {}) {
@@ -33,7 +52,6 @@ async function apiFetch(url, options = {}) {
     };
 
     const auth = getAuth();
-
     if (auth && !headers['Authorization']) {
         headers['Authorization'] = auth;
     }

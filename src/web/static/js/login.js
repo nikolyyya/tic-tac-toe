@@ -1,4 +1,3 @@
-
 const loginForm = document.getElementById('loginForm');
 const message = document.getElementById('message');
 
@@ -28,7 +27,8 @@ loginForm.addEventListener('submit', async (event) => {
         });
 
         if (response.ok) {
-            saveAuth(login, password);
+            const user = await response.json();
+            saveAuth(login, password, user.id);
             window.location.href = '/';
         } else {
             message.textContent = 'Неверный логин или пароль';

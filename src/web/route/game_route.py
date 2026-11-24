@@ -111,6 +111,14 @@ def join_game(id):
 
     return jsonify({"error": "Joining isn't available"}), 404
 
+@app.route('/games/available', methods=["GET"])
+@user_auth
+def available_games():
+    game_repository = container.game_repository
+    games = game_repository.get_available_games()
+    return jsonify([{"id": str(game.id)} for game in games])
+
+
 
 @app.route('/game/<id>', methods=['GET'])
 def show_game(id):
@@ -148,3 +156,12 @@ def signup_page():
 @app.route('/login', methods=['GET'])
 def login_page():
     return render_template('login.html')
+
+@app.route('/users/<user_id>', methods = ["GET"])
+@user_auth
+def get_user(user_id):
+    user = container.user_repository.get_by_id(user_id)
+    if user is None:
+        return jsonify({"error": "User wasn't found"}), 404
+    
+    return jsonify({"id": user.id, "login": user.login}), 200
