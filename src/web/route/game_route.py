@@ -43,7 +43,7 @@ def game_response(game, winner=None):
     return jsonify(response)
 
 
-@app.route('/game/<id>', methods=['POST'])
+@app.route('/game/<uuid:id>', methods=['POST'])
 @user_auth
 def handle_game_move(id):
     data = request.get_json(silent=True)
@@ -99,38 +99,36 @@ def create_game():
     new_game = game_service.create_game(mode, player_x_id)
     return game_response(new_game)
 
-@app.route('/game/<id>/join', methods=["POST"])
+@app.route('/game/<uuid:id>/join', methods=["POST"])
 @user_auth
 def join_game(id):
-    game = game_service.get_game(id)
-    if game.status == "wait 2 player" and g.user_id != game.player_x_id:
-        game.player_o_id = g.user_id
-        game.status = "move x"
-        game_service.save_move(game)
-        return game_response(game)
-
-    return jsonify({"error": "Joining isn't available"}), 404
+    game = container.game_repository.join_waiting_game(id, g.user_id)
+    if game is None:
+        return jsonify({"error": "Joining isn't available"}), 404
+    return game_response(game)
 
 @app.route('/games/available', methods=["GET"])
 @user_auth
 def available_games():
     game_repository = container.game_repository
-    games = game_repository.get_available_games()
+    games = game_repository.get_available_games(g.user_id)
     return jsonify([{"id": str(game.id)} for game in games])
 
 
 
-@app.route('/game/<id>', methods=['GET'])
+@app.route('/game/<uuid:id>', methods=['GET'])
+@user_auth.page
 def show_game(id):
     return render_template('game.html', game_id=id)
 
 
 @app.route('/')
+@user_auth.page
 def index():
     return render_template('index.html')
 
 
-@app.route('/game/<game_id>/state', methods=['GET'])
+@app.route('/game/<uuid:game_id>/state', methods=['GET'])
 @user_auth
 def get_game_state(game_id):
     try:
@@ -157,11 +155,11 @@ def signup_page():
 def login_page():
     return render_template('login.html')
 
-@app.route('/users/<user_id>', methods = ["GET"])
+@app.route('/users/<uuid:user_id>', methods=['GET'])
 @user_auth
 def get_user(user_id):
     user = container.user_repository.get_by_id(user_id)
     if user is None:
         return jsonify({"error": "User wasn't found"}), 404
-    
+
     return jsonify({"id": user.id, "login": user.login}), 200

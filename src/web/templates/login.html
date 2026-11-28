@@ -8,7 +8,7 @@
     <script defer src="{{ url_for('static', filename='js/auth.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/login.js') }}"></script>
 </head>
-<body class="site-page auth-page">
+<body class="site-page auth-page" data-return-to="{{ return_to|default('/') }}">
     <header class="site-header">
         <div class="site-header-inner">
             <span class="site-name">Крестики-нолики</span>

@@ -19,9 +19,14 @@ let actionError = '';
 let refreshTimer;
 let stateRequest;
 
-document.getElementById('logoutButton').addEventListener('click', () => {
-    clearAuth();
-    window.location.href = '/';
+document.getElementById('logoutButton').addEventListener('click', async () => {
+    try {
+        await signOut();
+    } catch (error) {
+        console.error(error);
+        actionError = 'Не удалось выйти из аккаунта. Попробуй ещё раз.';
+        render();
+    }
 });
 
 function playerSymbol() {

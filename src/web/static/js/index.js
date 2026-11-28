@@ -85,8 +85,12 @@ createGameForm.addEventListener('submit', async (event) => {
 });
 
 refreshGamesButton.addEventListener('click', loadAvailableGames);
-logoutButton.addEventListener('click', () => {
-    clearAuth();
-    updatePage();
+logoutButton.addEventListener('click', async () => {
+    try {
+        await signOut();
+    } catch (error) {
+        console.error(error);
+        message.textContent = 'Не удалось выйти из аккаунта. Попробуй ещё раз.';
+    }
 });
 window.addEventListener('pageshow', updatePage);

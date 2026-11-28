@@ -40,6 +40,18 @@ function clearAuth() {
     sessionStorage.removeItem(USER_ID_KEY);
 }
 
+async function signOut() {
+    const response = await apiFetch('/auth/logout', {
+        method: 'POST',
+        redirectOn401: false
+    });
+    if (!response.ok && response.status !== 401) {
+        throw new Error('Не удалось завершить сеанс');
+    }
+    clearAuth();
+    window.location.replace('/login');
+}
+
 async function apiFetch(url, options = {}) {
     const {
         redirectOn401 = true,

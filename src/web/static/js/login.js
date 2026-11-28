@@ -29,7 +29,7 @@ loginForm.addEventListener('submit', async (event) => {
         if (response.ok) {
             const user = await response.json();
             saveAuth(login, password, user.id);
-            window.location.href = '/';
+            window.location.replace(document.body.dataset.returnTo || '/');
         } else {
             message.textContent = 'Неверный логин или пароль';
         }
